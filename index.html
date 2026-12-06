@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f4f4f6">
 <title>Overtime Tracker</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-180.png">
@@ -20,7 +20,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Geist,"I
 header{position:sticky;top:0;z-index:4;margin:0 -18px;padding:calc(18px + env(safe-area-inset-top)) 22px 12px;display:flex;justify-content:space-between;align-items:end;gap:12px;background:rgb(244 244 246/.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 header h1{margin:0;font-size:32px;line-height:1.05;font-weight:700;letter-spacing:-.025em;text-transform:capitalize}
 header small{display:block;font-size:13px;font-weight:500;color:var(--mut);margin-bottom:2px}
-.sync{font-size:12px;color:var(--mut);text-align:right;max-width:40%;display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.sync{font-size:12px;color:var(--mut);text-align:right;white-space:nowrap;margin-bottom:6px;display:flex;align-items:center;gap:6px;justify-content:flex-end}
 .sync::before{content:"";width:7px;height:7px;border-radius:50%;background:#b4b4bd;flex:none}.sync.ok::before{background:#30a46c}
 h2{font-size:19px;font-weight:600;letter-spacing:-.015em;margin:28px 0 12px;line-height:1.2}
 .view{display:none}.view.on{display:block;animation:fade .25s ease-out}
@@ -76,6 +76,7 @@ label>*{color:var(--ink)}
 .kpi.hero,.kpi.w{grid-column:1/-1}.kpi.hero b{font-size:clamp(40px,12vw,54px);color:var(--red)}.kpi.hero.good b{color:var(--acc)}
 .kpi small{display:block;font-size:13px;margin-top:6px;color:var(--mut)}
 .sub{display:none}.sub.on{display:block}
+input[type=time].empty{color:transparent;background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='20'%3E%3Ctext x='0' y='15' font-family='sans-serif' font-size='16' fill='%23a0a0aa'%3E--:--%3C/text%3E%3C/svg%3E") no-repeat 14px center}
 input[type=range]{width:100%;accent-color:var(--red);height:44px;background:transparent;padding:0}
 .fig{position:relative;height:230px;margin-top:6px;background:var(--card);border-radius:24px;padding:14px}
 .fig canvas{width:100%!important}
@@ -394,10 +395,11 @@ document.querySelector('.tabs').onclick=ev=>{const b=ev.target.closest('button')
 function renderAll(){if(cur=='today')rToday();if(cur=='cal')rCal();if(cur=='stats')rStats();if(cur=='leave')rLeave()}
 renderAll();setInterval(()=>{if(cur=='today'&&!$('sh').classList.contains('on')&&document.activeElement.tagName!='INPUT'&&document.activeElement.tagName!='SELECT')rToday()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderAll()});
-$('sync').textContent='Sur cet appareil';$('sync').classList.add('ok');
+$('sync').textContent='Hors ligne OK';$('sync').classList.add('ok');
 $('bk').onclick=()=>{const b=new Blob([JSON.stringify({app:'overtime-tracker',v:1,M,LV,ST})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='overtime-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 $('rs').onclick=()=>$('rsf').click();
 $('rsf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!o.M)throw 0;if(!confirm('Remplacer les données de cet appareil par celles du fichier ?'))return;M=o.M;LV={items:[],ent:15,bonus:0,...(o.LV||{})};ST={...ST,...(o.ST||{})};cache();renderAll();toast('Données restaurées')}catch(_){toast('Fichier invalide')}e.target.value=''};
+const te=()=>document.querySelectorAll('input[type=time]').forEach(i=>i.classList.toggle('empty',!i.value));document.addEventListener('input',te,true);document.addEventListener('change',te,true);new MutationObserver(te).observe(document.body,{subtree:true,childList:true});setInterval(te,1000);te();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
 }
