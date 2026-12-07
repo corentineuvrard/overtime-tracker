@@ -21,8 +21,9 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:100%/1.45 Geist,"I
 .app{max-width:560px;margin:auto;padding:0 18px calc(var(--tabh,90px) + 24px + max(env(safe-area-inset-bottom),var(--sb,0px)));min-height:100dvh}
 header{position:sticky;top:0;z-index:4;margin:0 -18px;padding:calc(18px + max(env(safe-area-inset-top),var(--st,0px))) 22px 12px;display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:4px 12px;background:rgb(244 244 246/.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 header h1{margin:0;font-size:clamp(1.6rem,8.5vw,2rem);overflow-wrap:anywhere;line-height:1.05;font-weight:700;letter-spacing:-.025em;text-transform:capitalize}
+#gear{width:2.75rem;min-height:2.75rem;padding:0;flex:none;margin-left:auto;background:var(--card);box-shadow:0 1px 3px rgb(0 0 0/.08);display:grid;place-items:center}#gear svg{width:1.35rem;height:1.35rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#gear[aria-pressed=true]{background:var(--acc);color:#fff}
 header small{display:block;font-size:0.8125rem;font-weight:500;color:var(--mut);margin-bottom:2px}
-.sync{font-size:0.75rem;color:var(--mut);text-align:right;white-space:nowrap;margin-bottom:6px;display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.sync{font-size:0.8125rem;color:var(--ink);font-weight:500;display:flex;align-items:center;gap:6px;justify-content:flex-end}
 .sync::before{content:"";width:7px;height:7px;border-radius:50%;background:#b4b4bd;flex:none}.sync.ok::before{background:#30a46c}
 h2{font-size:1.1875rem;font-weight:600;letter-spacing:-.015em;margin:28px 0 12px;line-height:1.2}
 .view{display:none}.view.on{display:block;animation:fade .25s ease-out}
@@ -111,7 +112,7 @@ details.fold>.in>.card,details.fold>.in>form.card{padding:0;background:none;box-
 .row>*{min-width:0}
 </style></head><body>
 <div class="app">
-<header><div><small id="hd2">Heures sup</small><h1 id="hd">Aujourd'hui</h1></div><div class="sync" id="sync">Chargement…</div></header>
+<header><div><small id="hd2">Heures sup</small><h1 id="hd">Aujourd'hui</h1></div><button id="gear" aria-label="Réglages" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 
 <section class="view on" id="v-today">
  <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="#e8e8ee" stroke-width="12" fill="none"/><circle id="r1" cx="60" cy="60" r="52" stroke="var(--acc)" stroke-width="12" fill="none" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/><circle id="r2" cx="60" cy="60" r="40" stroke="var(--red)" stroke-width="7" fill="none" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/></svg>
@@ -168,13 +169,18 @@ details.fold>.in>.card,details.fold>.in>form.card{padding:0;background:none;box-
   <label style="margin-top:8px">Motif<input type="text" id="lr" maxlength="80"></label>
   <p class="note" id="lp"></p><button class="pri" style="width:100%">Ajouter</button></form></div></details>
  <h2>Historique</h2><ul class="list" id="ll"></ul>
- <details class="fold"><summary>Réglages et sauvegarde</summary><div class="in">
- <div class="card"><label>Congés annuels acquis<input type="number" id="sent" min="0" step="0.5"></label>
-  <div class="g2" style="margin-top:8px"><label>Salaire mensuel brut (₩)<input type="number" id="ssal" min="0" step="10000" placeholder="ex. 3000000"></label><label>Salaire mensuel net (₩)<input type="number" id="snet" min="0" step="10000" placeholder="ex. 2600000"></label><label>ou taux horaire brut (₩)<input type="number" id="swage" min="0" step="10" placeholder="ex. 15000"></label></div>
-  <p class="note">Sert au calcul de l'argent perdu. Taux horaire = salaire ÷ 209 h (norme coréenne). Sans valeur, le smic horaire 2026 (10 320 ₩) est utilisé. Objectif mensuel : dans l'onglet Graphiques.</p>
-  <div class="row"><button id="exp">Copier l'export CSV</button></div>
-  <div class="row" style="margin-top:8px"><button id="bk">Sauvegarder (fichier)</button><button id="rsb">Restaurer un fichier</button></div>
-  <div class="row" style="margin-top:8px"><button id="rp">Coller des données</button></div><div id="rpb" hidden style="margin-top:8px"><textarea id="rpt" rows="4" style="width:100%;border:0;border-radius:14px;background:var(--soft);padding:12px;font:inherit;font-size:0.8125rem" placeholder="Colle ici le contenu du fichier de sauvegarde"></textarea><div class="row" style="margin-top:8px"><button id="rpo">Importer</button></div></div><input type="file" id="rsf" hidden><textarea id="txt" hidden></textarea></div></div></details>
+</section>
+<section class="view" id="v-set">
+ <h2>Salaire</h2>
+ <div class="card"><div class="g2"><label>Salaire mensuel brut (₩)<input type="number" id="ssal" min="0" step="10000" inputmode="numeric" placeholder="ex. 3000000"></label><label>Salaire mensuel net (₩)<input type="number" id="snet" min="0" step="10000" inputmode="numeric" placeholder="ex. 2600000"></label></div>
+  <label style="margin-top:12px">ou taux horaire brut (₩)<input type="number" id="swage" min="0" step="10" inputmode="numeric" placeholder="ex. 15000"></label>
+  <p class="note" style="margin-bottom:0">Sert au calcul de l'argent perdu. Taux horaire = salaire ÷ 209 h (norme coréenne). Sans valeur, le smic horaire 2026 (10 320 ₩) est utilisé.</p></div>
+ <h2>Congés</h2>
+ <div class="card"><label>Congés annuels acquis par an<input type="number" id="sent" min="0" step="0.5" inputmode="decimal"></label></div>
+ <h2>Données</h2>
+ <div class="card"><p class="note" style="margin-top:0"><span class="sync" id="sync" style="display:inline-flex">Chargement…</span><br>Tes heures sont enregistrées uniquement sur ce téléphone. Fais une sauvegarde de temps en temps.</p>
+  <div class="row" style="margin-top:8px"><button id="bk" class="pri">Sauvegarder (fichier)</button><button id="rsb">Restaurer un fichier</button></div>
+  <div class="row" style="margin-top:8px"><button id="rp">Coller des données</button><button id="exp">Copier l'export CSV</button></div><div id="rpb" hidden style="margin-top:8px"><textarea id="rpt" rows="4" style="width:100%;border:0;border-radius:14px;background:var(--soft);padding:12px;font:inherit;font-size:0.8125rem" placeholder="Colle ici le contenu du fichier de sauvegarde"></textarea><div class="row" style="margin-top:8px"><button id="rpo">Importer</button></div></div><input type="file" id="rsf" hidden><textarea id="txt" hidden></textarea></div>
 </section>
 </div>
 
@@ -382,7 +388,8 @@ function rLeave(){const used=LV.items.reduce((s,l)=>s+leaveDays(l),0),yr=today()
  $('lk').innerHTML=[['hero good',(LV.ent-used).toLocaleString('fr-FR')+' j','de congés restants sur '+LV.ent],['',used.toLocaleString('fr-FR')+' j','posés']].map(([c,b,s])=>`<div class="kpi ${c}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
  let run=0;const rows=[...LV.items].sort((a,b)=>a.s<b.s?-1:1).map(l=>{run+=leaveDays(l);return{...l,run}}).reverse();
  $('ll').innerHTML=rows.map(l=>`<li data-s="${esc(l.s)}"><span class="d">${P(l.s).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})}${l.e&&l.e!=l.s?' → '+P(l.e).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):''}<small>${l.t=='half'?'반차':'연차'} · ${esc(l.r||'')}${+l.off?` · ${l.off} j offerts`:''} · cumul ${run=l.run}</small></span><span class="v">${leaveDays(l)} j</span><button aria-label="Supprimer" data-del="${esc(l.s)}" style="min-width:44px;padding:0">×</button></li>`).join('')||'<li>Aucun congé.</li>';
- $('sent').value=LV.ent;$('swage').value=ST.wage||'';$('ssal').value=ST.sal||'';$('snet').value=ST.net||'';lPrev()}
+ lPrev()}
+function rSet(){$('sent').value=LV.ent;$('swage').value=ST.wage||'';$('ssal').value=ST.sal||'';$('snet').value=ST.net||''}
 function lPrev(){const s=$('ls').value;if(!s){$('lp').textContent='';return}const l={s,e:$('lt').value=='half'?s:($('le').value||s),t:$('lt').value,off:+$('lo').value||0};$('lp').textContent=`Décompte : ${leaveDays(l)} j (jours ouvrés hors week-ends et fériés coréens).`}
 ['ls','le','lt','lo'].forEach(i=>$(i).addEventListener('input',lPrev));
 $('lf').onsubmit=ev=>{ev.preventDefault();const t=$('lt').value,s=$('ls').value,e=t=='half'?s:($('le').value||s);if(e<s){toast('La fin est avant le début');return}
@@ -409,13 +416,14 @@ new ResizeObserver(fitSoon).observe(document.documentElement);addEventListener('
 document.addEventListener('toggle',fitSoon,true);document.addEventListener('click',()=>setTimeout(fitSoon,30),true);
 /* ---------- tabs & boot ---------- */
 let cur='today';
-function show(v){cur=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id=='v-'+v));document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v==v));
- $('hd').textContent={today:'',cal:'Calendrier',stats:'Graphiques',leave:'Congés'}[v];$('hd2').textContent='Heures sup';renderAll();scrollTo(0,0)}
+function show(v){cur=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id=='v-'+v));document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v==v));$('gear').setAttribute('aria-pressed',v=='set');
+ $('hd').textContent={today:'',cal:'Calendrier',stats:'Graphiques',leave:'Congés',set:'Réglages'}[v];$('hd2').textContent='Heures sup';renderAll();scrollTo(0,0)}
+let prevV='today';$('gear').onclick=()=>{if(cur=='set')show(prevV);else{prevV=cur;show('set')}};
 document.querySelector('.tabs').onclick=ev=>{const b=ev.target.closest('button');if(b)show(b.dataset.v)};
-function renderAll(){if(cur=='today')rToday();if(cur=='cal')rCal();if(cur=='stats')rStats();if(cur=='leave')rLeave()}
+function renderAll(){if(cur=='today')rToday();if(cur=='cal')rCal();if(cur=='stats')rStats();if(cur=='leave')rLeave();if(cur=='set')rSet()}
 renderAll();setInterval(()=>{if(cur=='today'&&!$('sh').classList.contains('on')&&document.activeElement.tagName!='INPUT'&&document.activeElement.tagName!='SELECT')rToday()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderAll()});
-$('sync').textContent='Hors ligne OK';$('sync').classList.add('ok');
+$('sync').textContent='Fonctionne hors ligne';$('sync').classList.add('ok');
 $('bk').onclick=()=>{const b=new Blob([JSON.stringify({app:'overtime-tracker',v:1,M,LV,ST})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='overtime-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 $('rsb').onclick=()=>$('rsf').click();
 const imp=t=>{try{const o=JSON.parse(t.trim().replace(/^﻿/,''));if(!o.M)throw 0;if(!confirm('Remplacer les données de cet appareil par celles du fichier ?'))return;M=o.M;LV={items:[],ent:15,bonus:0,...(o.LV||{})};ST={...ST,...(o.ST||{})};cache();renderAll();toast('Données restaurées : '+Object.values(M).reduce((n,m)=>n+Object.keys(m).length,0)+' jours');return true}catch(_){toast('Données invalides')}};

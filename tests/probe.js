@@ -10,8 +10,8 @@ const res=[];const vw=()=>document.documentElement.clientWidth;
 const scrollers='.chips,.heat';
 for(const fs of [100,130,160]){
  document.documentElement.style.fontSize=fs+'%';
- for(const v of ['today','cal','stats','leave']){
-  document.querySelector(`.tabs button[data-v=${v}]`).click();await sleep(150);
+ for(const v of ['today','cal','stats','leave','set']){
+  (v=='set'?document.getElementById('gear'):document.querySelector(`.tabs button[data-v=${v}]`)).click();await sleep(150);
   for(const g of (v=='stats'?['sum','money','red','ch']:[null])){
    if(g){document.querySelector(`#sg button[data-g=${g}]`).click()}
    document.querySelectorAll('details.fold').forEach(d=>d.open=true);
