@@ -1,0 +1,9 @@
+{
+  "appId": "io.github.corentineuvrard.overtime",
+  "appName": "Heures sup",
+  "webDir": "www",
+  "android": { "adjustMarginsForEdgeToEdge": "force" },
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_clock", "iconColor": "#3e63dd" }
+  }
+}

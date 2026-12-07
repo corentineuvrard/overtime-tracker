@@ -4,3 +4,5 @@ tests/t.html
 tests/chart.umd.min.js
 tests/result.txt
 tests/shot.png
+node_modules/
+www/

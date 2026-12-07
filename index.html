@@ -177,6 +177,8 @@ details.fold>.in>.card,details.fold>.in>form.card{padding:0;background:none;box-
   <p class="note" style="margin-bottom:0">Sert au calcul de l'argent perdu. Taux horaire = salaire ÷ 209 h (norme coréenne). Sans valeur, le smic horaire 2026 (10 320 ₩) est utilisé.</p></div>
  <h2>Congés</h2>
  <div class="card"><label>Congés annuels acquis par an<input type="number" id="sent" min="0" step="0.5" inputmode="decimal"></label></div>
+ <h2>Alerte</h2>
+ <div class="card"><label class="chk"><input type="checkbox" id="sbuzz"> Vibrer quand les heures du jour sont atteintes</label><p class="note" id="sbuzzn" style="margin-bottom:0"></p></div>
  <h2>Données</h2>
  <div class="card"><p class="note" style="margin-top:0"><span class="sync" id="sync" style="display:inline-flex">Chargement…</span><br>Tes heures sont enregistrées uniquement sur ce téléphone. Fais une sauvegarde de temps en temps.</p>
   <div class="row" style="margin-top:8px"><button id="bk" class="pri">Sauvegarder (fichier)</button><button id="rsb">Restaurer un fichier</button></div>
@@ -237,11 +239,12 @@ const q={};
 async function writeMonth(m){if(!db){cache();return}
  q[m]=(q[m]||Promise.resolve()).then(()=>db.doc('months/'+m).set({d:M[m]||{}})).catch(e=>{toast('Échec de la sauvegarde, réessaie.');console.error(e)});await q[m]}
 async function writeMeta(n,v){cache();if(db)try{await db.doc('meta/'+n).set(v)}catch(e){toast('Échec de la sauvegarde.')}}
-function setDay(k,ent){const m=k.slice(0,7),d=k.slice(8);M[m]={...(M[m]||{})};if(ent)M[m][d]=ent;else delete M[m][d];cache();renderAll();writeMonth(m)}
+function setDay(k,ent){const m=k.slice(0,7),d=k.slice(8);M[m]={...(M[m]||{})};if(ent)M[m][d]=ent;else delete M[m][d];cache();renderAll();writeMonth(m);if(k==today())planGoal()}
 
 /* ---------- today ---------- */
 function hOpts(sel,k){const a=(()=>{const l=leaveOn(k);return l?(l.t=='half'?4:0):isOff(k)?0:8})();
  sel.innerHTML=`<option value="">Auto (${a} h${HOL[k]?' · '+esc(HOL[k]):leaveOn(k)?' · congé':''})</option><option value="8">8 h · journée</option><option value="4">4 h · 반차</option><option value="0">0 h · repos</option>`}
+const goalAt=k=>{const e=E(k)||{},lg=legal(k)*60;if(!e.a||!lg)return null;return toM(e.a)+lg+(e.l&&lg+60>300?60:0)};
 function rToday(){const k=today(),e=E(k)||{},n=net(k),lg=legal(k)*60;
  $('hd').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
  $('hd2').textContent=HOL[k]?'Jour férié · '+HOL[k]:leaveOn(k)?'Congé':'Heures sup';
@@ -252,7 +255,8 @@ function rToday(){const k=today(),e=E(k)||{},n=net(k),lg=legal(k)*60;
  $('r2').setAttribute('stroke-dasharray',`${o>0?Math.min(100,o/240*100):0} 100`);
  $('r1').style.opacity=n?1:0;$('r2').style.opacity=o>0?1:0;
  const b=$('act');if(!e.a){b.textContent='Je suis arrivé·e';b.className='big em'}else if(!e.d){b.textContent='Je pars';b.className='big pri'}else{b.textContent='Reprendre (annuler le départ)';b.className='big'}
- if(e.a&&!e.d&&lg){const t=toM(e.a)+lg+(e.l?60:0);$('hint').textContent=`${lg/60} h atteintes à ${pad(Math.floor(t/60)%24)}:${pad(t%60)}`}else $('hint').textContent=e.d?`Arrivée ${e.a} · départ ${e.d}`:'Un appui suffit pour pointer.';
+ if(e.a&&!e.d&&lg){const t=goalAt(k);$('hint').textContent=`${lg/60} h atteintes à ${pad(Math.floor(t/60)%24)}:${pad(t%60)}`}else $('hint').textContent=e.d?`Arrivée ${e.a} · départ ${e.d}`:'Un appui suffit pour pointer.';
+ if(e.a&&!e.d&&lg&&n>=lg&&localStorage.getItem('ot-buzz')!=k&&ST.buzz!==false){localStorage.setItem('ot-buzz',k);try{navigator.vibrate?.([400,200,400])}catch(_){}toast(`${lg/60} h atteintes : ta journée est faite`)}
  $('ta').value=e.a||'';$('tdp').value=e.d||'';$('tl').checked=e.l??!isOff(k);hOpts($('th'),k);$('th').value=e.h??'';
  const t=P(k),mon=add(k,-((t.getDay()+6)%7));let tot=0,bars=[];
  for(let i=0;i<7;i++){const d=add(mon,i),v=net(d)||0;tot+=v;bars.push([d,v])}
@@ -389,7 +393,7 @@ function rLeave(){const used=LV.items.reduce((s,l)=>s+leaveDays(l),0),yr=today()
  let run=0;const rows=[...LV.items].sort((a,b)=>a.s<b.s?-1:1).map(l=>{run+=leaveDays(l);return{...l,run}}).reverse();
  $('ll').innerHTML=rows.map(l=>`<li data-s="${esc(l.s)}"><span class="d">${P(l.s).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})}${l.e&&l.e!=l.s?' → '+P(l.e).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):''}<small>${l.t=='half'?'반차':'연차'} · ${esc(l.r||'')}${+l.off?` · ${l.off} j offerts`:''} · cumul ${run=l.run}</small></span><span class="v">${leaveDays(l)} j</span><button aria-label="Supprimer" data-del="${esc(l.s)}" style="min-width:44px;padding:0">×</button></li>`).join('')||'<li>Aucun congé.</li>';
  lPrev()}
-function rSet(){$('sent').value=LV.ent;$('swage').value=ST.wage||'';$('ssal').value=ST.sal||'';$('snet').value=ST.net||''}
+function rSet(){$('sbuzz').checked=ST.buzz!==false;$('sbuzzn').textContent=NATIVE?'Une notification arrive à l’heure prévue, même app fermée.':'Ici, la vibration ne marche que si l’app est ouverte. Dans l’app Android, une notification arrive même app fermée.';$('sent').value=LV.ent;$('swage').value=ST.wage||'';$('ssal').value=ST.sal||'';$('snet').value=ST.net||''}
 function lPrev(){const s=$('ls').value;if(!s){$('lp').textContent='';return}const l={s,e:$('lt').value=='half'?s:($('le').value||s),t:$('lt').value,off:+$('lo').value||0};$('lp').textContent=`Décompte : ${leaveDays(l)} j (jours ouvrés hors week-ends et fériés coréens).`}
 ['ls','le','lt','lo'].forEach(i=>$(i).addEventListener('input',lPrev));
 $('lf').onsubmit=ev=>{ev.preventDefault();const t=$('lt').value,s=$('ls').value,e=t=='half'?s:($('le').value||s);if(e<s){toast('La fin est avant le début');return}
@@ -399,12 +403,28 @@ $('ll').onclick=ev=>{const b=ev.target.closest('[data-del]');if(!b)return;if(b.d
 $('sent').onchange=()=>{LV={...LV,ent:+$('sent').value||0};writeMeta('leaves',LV);renderAll()};
 $('snet').onchange=()=>{ST={...ST,net:$('snet').value};writeMeta('settings',ST);renderAll()};
 $('bn').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;BN=b.dataset.m;try{localStorage.setItem('ot-bn',BN)}catch(e){}rStats()};
+$('sbuzz').onchange=()=>{ST={...ST,buzz:$('sbuzz').checked};writeMeta('settings',ST);planGoal()};
 $('ssal').onchange=()=>{ST={...ST,sal:$('ssal').value};writeMeta('settings',ST);renderAll()};
 $('swage').onchange=()=>{ST={...ST,wage:$('swage').value};writeMeta('settings',ST);renderAll()};
 $('exp').onclick=async()=>{const s='Date,Arrival,Departure,Lunch,Legal Hours,Net Hours,Overtime\n'+days().map(k=>{const e=E(k);return[k,e.a,e.d,e.l?'TRUE':'FALSE',legal(k),fmt(net(k)),fmt(ot(k))].join(',')}).join('\n');
  const t=$('txt');t.value=s;t.hidden=false;try{await navigator.clipboard.writeText(s);toast('Export copié')}catch(e){t.select();toast('Copie manuelle : le texte est sélectionné')}};
 
 
+
+/* ---------- Android app: notification when the legal hours are reached ---------- */
+const NATIVE=!!window.Capacitor?.isNativePlatform?.();
+const LN=NATIVE?(window.Capacitor.Plugins?.LocalNotifications||window.Capacitor.registerPlugin?.('LocalNotifications')):null;
+let lnReady=null;
+const lnInit=()=>lnReady||(lnReady=(async()=>{let p=await LN.checkPermissions();if(p.display!='granted')p=await LN.requestPermissions();
+ try{await LN.createChannel({id:'goal',name:'Fin de journée',description:'Quand les heures du jour sont atteintes',importance:5,visibility:1,vibration:true})}catch(_){}
+ return p.display=='granted'})());
+async function planGoal(){if(!LN)return;try{
+ await LN.cancel({notifications:[{id:8}]});
+ const k=today(),e=E(k)||{},t=goalAt(k);if(ST.buzz===false||!t||e.d)return;
+ const at=P(k);at.setHours(0,t,0,0);if(at<=new Date())return;
+ if(!await lnInit())return;
+ await LN.schedule({notifications:[{id:8,channelId:'goal',title:`${legal(k)} h atteintes`,body:'Ta journée est faite. Tout ce qui suit, ce sont des heures sup.',schedule:{at,allowWhileIdle:true},smallIcon:'ic_stat_clock',iconColor:'#3e63dd'}]});
+}catch(err){console.error(err)}}
 /* ---------- adaptive layout ---------- */
 const FIT='.kpi b,.ring b,.res b,.list .v,#wk1 b';
 function fitAll(){document.querySelectorAll(FIT).forEach(el=>{if(!el.offsetParent)return;el.style.fontSize='';let f=parseFloat(getComputedStyle(el).fontSize),min=f*.55;const box=el.closest('.ring .c')||el.parentElement;const over=()=>el.scrollWidth>el.clientWidth+1||el.getBoundingClientRect().width>box.clientWidth+1;while(over()&&f>min){f*=.92;el.style.fontSize=f+'px'}});
@@ -432,7 +452,8 @@ $('rsf').onchange=async e=>{const f=e.target.files[0];if(!f)return;imp(await f.t
 const _old=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!o.M)throw 0;if(!confirm('Remplacer les données de cet appareil par celles du fichier ?'))return;M=o.M;LV={items:[],ent:15,bonus:0,...(o.LV||{})};ST={...ST,...(o.ST||{})};cache();renderAll();toast('Données restaurées')}catch(_){toast('Fichier invalide')}e.target.value=''};
 const te=()=>document.querySelectorAll('input[type=time]').forEach(i=>i.classList.toggle('empty',!i.value));document.addEventListener('input',te,true);document.addEventListener('change',te,true);new MutationObserver(te).observe(document.body,{subtree:true,childList:true});setInterval(te,1000);te();
 const sb=()=>{const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone,full=innerHeight>=screen.height-4,r=document.documentElement.style;r.setProperty('--st',sa&&full?'32px':'0px');r.setProperty('--sb',sa&&full?'48px':'0px')};sb();addEventListener('resize',sb);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+planGoal();
+if(!NATIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
 }
 </script>
