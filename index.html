@@ -67,7 +67,7 @@ label>*{color:var(--ink)}
 .day .t{font-size:10px;color:var(--mut);line-height:1.1;overflow:hidden;max-height:22px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin-top:12px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
 .chips{display:flex;gap:2px;overflow-x:auto;margin:10px 0 4px;padding:3px;background:var(--soft);border-radius:999px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
-.chips button{flex:1 0 auto;min-height:38px;padding:0 14px;background:transparent;font-size:14px;font-weight:500;color:var(--mut)}
+.chips button{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:38px;padding:0 6px;background:transparent;font-size:14px;font-weight:500;color:var(--mut)}
 .chips button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.1)}
 #per{background:transparent;padding:0;gap:6px}#per button{flex:none;background:transparent;border:1px solid var(--line)}#per button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:none}
 .kpis{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
@@ -99,6 +99,14 @@ input[type=range]{width:100%;accent-color:var(--red);height:44px;background:tran
 .toast{position:fixed;left:50%;bottom:calc(96px + max(env(safe-area-inset-bottom),var(--sb,0px)));transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;white-space:nowrap}.toast.on{opacity:1}
 textarea{width:100%;min-height:90px;border:0;border-radius:14px;padding:10px;background:var(--soft);font:13px/1.4 ui-monospace,monospace;margin-top:10px}
 .note{font-size:13px;color:var(--mut);line-height:1.5}
+details.fold{background:var(--card);border-radius:22px;margin-top:14px}
+details.fold>summary{list-style:none;cursor:pointer;min-height:54px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;font-weight:600}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .2s;margin-right:4px}
+details.fold[open]>summary::after{transform:rotate(-135deg)}
+details.fold>.in{padding:0 18px 18px}
+details.fold>.in>.card,details.fold>.in>form.card{padding:0;background:none;box-shadow:none}
+.row>*{min-width:0}
 </style></head><body>
 <div class="app">
 <header><div><small id="hd2">Heures sup</small><h1 id="hd">Aujourd'hui</h1></div><div class="sync" id="sync">Chargement…</div></header>
@@ -108,8 +116,8 @@ textarea{width:100%;min-height:90px;border:0;border-radius:14px;padding:10px;bac
   <div class="c"><span id="rs">Pas encore arrivé·e</span><b id="rb">0:00</b><span class="ot" id="ro"></span></div></div>
  <button class="big em" id="act">Arrivée</button>
  <p class="hint" id="hint"></p>
- <div class="card"><div class="g2"><label>Arrivée<input type="time" id="ta"></label><label>Départ<input type="time" id="tdp"></label></div>
-  <div class="g2" style="margin-top:8px"><label class="chk"><input type="checkbox" id="tl"> Déjeuner 1 h</label><label>Type de journée<select id="th"></select></label></div></div>
+ <details class="fold" id="tfold"><summary>Corriger les heures du jour</summary><div class="in"><div class="card"><div class="g2"><label>Arrivée<input type="time" id="ta"></label><label>Départ<input type="time" id="tdp"></label></div>
+  <div class="g2" style="margin-top:8px"><label class="chk"><input type="checkbox" id="tl"> Déjeuner 1 h</label><label>Type de journée<select id="th"></select></label></div></div></div></details>
  <h2>Cette semaine</h2>
  <div class="card"><div style="display:flex;justify-content:space-between;font-size:14px"><span id="wk1"></span><span id="wk2" class="note"></span></div><div class="meter"><i id="wkm"></i></div><div class="week" id="week"></div></div>
  <h2>Derniers jours</h2>
@@ -121,17 +129,17 @@ textarea{width:100%;min-height:90px;border:0;border-radius:14px;padding:10px;bac
  <div class="card" style="display:flex;justify-content:space-between;margin-bottom:10px"><span>Heures sup du mois</span><b id="msum"></b></div>
  <div class="cal" id="cal"></div>
  <div class="legend"><span><i style="background:color-mix(in srgb,#e5484d 30%,var(--bg))"></i>peu d'heures sup</span><span><i style="background:#e5484d"></i>beaucoup</span><span><i style="background:var(--pk)"></i>congé</span></div>
- <p class="note">Jours fériés coréens inclus : Seollal, Chuseok, jours de récupération (대체공휴일), élections. Touchez un jour pour le modifier.</p>
+ <p class="note">Touche un jour pour le modifier. Jours fériés coréens inclus.</p>
 </section>
 
 <section class="view" id="v-stats">
- <div class="chips" id="sg"><button data-g="sum" aria-pressed="true">Résumé</button><button data-g="money">Argent</button><button data-g="red">Réduire</button><button data-g="ch">Graphiques</button></div>
- <div class="chips" id="per" style="padding-top:0"><button data-p="1">1 mois</button><button data-p="3">3 mois</button><button data-p="6">6 mois</button><button data-p="12">12 mois</button><button data-p="0" aria-pressed="true">Tout</button></div>
- <div class="sub on" data-g="sum"><div class="kpis" id="kpis"></div><h2>Tendance sur 4 semaines</h2><p class="cap">Heures sup par jour travaillé. Si la courbe descend, tu progresses.</p><div class="fig"><canvas id="c8"></canvas></div><h2>Heures sup par mois</h2><div class="fig"><canvas id="c2"></canvas></div></div>
+ <div class="chips" id="sg"><button data-g="sum" aria-pressed="true">Résumé</button><button data-g="money">Argent</button><button data-g="red">Réduire</button><button data-g="ch">Courbes</button></div>
+ <div class="chips" id="per" style="padding-top:0"><button data-p="1">1 m</button><button data-p="3">3 m</button><button data-p="6">6 m</button><button data-p="12">1 an</button><button data-p="0" aria-pressed="true">Tout</button></div>
+ <div class="sub on" data-g="sum"><div class="kpis" id="kpis"></div><h2>Heures sup par mois</h2><div class="fig"><canvas id="c2"></canvas></div></div>
  <div class="sub" data-g="money"><h2>L'argent laissé sur la table</h2><div class="chips" id="bn" style="max-width:220px"><button data-m="brut">Brut</button><button data-m="net">Net</button></div>
  <div class="kpis" id="money"></div>
  <div class="fig"><canvas id="c7"></canvas></div>
- <p class="cap" id="mnote"></p></div>
+ <details class="fold"><summary>Comment c’est calculé</summary><div class="in"><p class="note" id="mnote" style="margin:0"></p></div></details></div>
  <div class="sub" data-g="red">
  <h2>Objectif du mois</h2>
  <div class="card"><label>Heures sup maximum par mois<input type="number" id="goal" min="0" step="1"></label><div id="gbox" style="margin-top:10px"></div></div>
@@ -140,29 +148,31 @@ textarea{width:100%;min-height:90px;border:0;border-radius:14px;padding:10px;bac
  <h2>Ce qui fait monter le compteur</h2>
  <div class="kpis" id="why"></div></div>
  <div class="sub" data-g="ch">
+ <h2>Tendance sur 4 semaines</h2><p class="cap">Heures sup par jour travaillé. Si la courbe descend, tu progresses.</p><div class="fig"><canvas id="c8"></canvas></div>
  <h2>Cumul des heures sup</h2><div class="fig"><canvas id="c1"></canvas></div>
  <h2>Heures par semaine</h2><p class="cap">Lignes : 40 h (durée légale) et 52 h (plafond avec heures sup).</p><div class="fig"><canvas id="c3"></canvas></div>
+ <details class="fold"><summary>Plus de graphiques</summary><div class="in">
  <h2>Amplitude des 30 derniers jours</h2><p class="cap">Chaque barre va de l'arrivée au départ ; plus c'est rouge, plus il y a d'heures sup.</p><div class="fig" style="height:280px"><canvas id="c4"></canvas></div>
  <h2>À quelle heure je pars</h2><div class="fig"><canvas id="c5"></canvas></div>
  <h2>Heures sup moyennes par jour de la semaine</h2><div class="fig"><canvas id="c6"></canvas></div>
- <h2>L'année en un coup d'œil</h2><div class="card"><div class="heat" id="heat"></div><div class="legend"><span><i style="background:var(--line)"></i>sans données</span><span><i style="background:var(--em)"></i>sans heures sup</span><span><i style="background:color-mix(in srgb,#e5484d 35%,var(--bg))"></i>&lt; 1 h</span><span><i style="background:#e5484d"></i>3 h et +</span><span><i style="background:var(--pk)"></i>congé</span></div></div></div>
+ <h2>L'année en un coup d'œil</h2><div class="card"><div class="heat" id="heat"></div><div class="legend"><span><i style="background:var(--line)"></i>sans données</span><span><i style="background:var(--em)"></i>sans heures sup</span><span><i style="background:color-mix(in srgb,#e5484d 35%,var(--bg))"></i>&lt; 1 h</span><span><i style="background:#e5484d"></i>3 h et +</span><span><i style="background:var(--pk)"></i>congé</span></div></div></div></details></div>
 </section>
 
 <section class="view" id="v-leave">
  <div class="kpis" id="lk"></div>
- <h2>Poser un congé</h2>
+ <details class="fold"><summary>Poser un congé</summary><div class="in">
  <form class="card pk" id="lf"><div class="g2"><label>Du<input type="date" id="ls" required></label><label>Au<input type="date" id="le"></label></div>
   <div class="g2" style="margin-top:8px"><label>Type<select id="lt"><option value="full">연차 · journée</option><option value="half">반차 · demi-journée</option></select></label><label>Jours offerts<input type="number" id="lo" min="0" step="0.5" value="0"></label></div>
   <label style="margin-top:8px">Motif<input type="text" id="lr" maxlength="80"></label>
-  <p class="note" id="lp"></p><button class="pri" style="width:100%">Ajouter</button></form>
+  <p class="note" id="lp"></p><button class="pri" style="width:100%">Ajouter</button></form></div></details>
  <h2>Historique</h2><ul class="list" id="ll"></ul>
- <h2>Réglages</h2>
+ <details class="fold"><summary>Réglages et sauvegarde</summary><div class="in">
  <div class="card"><label>Congés annuels acquis<input type="number" id="sent" min="0" step="0.5"></label>
   <div class="g2" style="margin-top:8px"><label>Salaire mensuel brut (₩)<input type="number" id="ssal" min="0" step="10000" placeholder="ex. 3000000"></label><label>Salaire mensuel net (₩)<input type="number" id="snet" min="0" step="10000" placeholder="ex. 2600000"></label><label>ou taux horaire brut (₩)<input type="number" id="swage" min="0" step="10" placeholder="ex. 15000"></label></div>
   <p class="note">Sert au calcul de l'argent perdu. Taux horaire = salaire ÷ 209 h (norme coréenne). Sans valeur, le smic horaire 2026 (10 320 ₩) est utilisé. Objectif mensuel : dans l'onglet Graphiques.</p>
   <div class="row"><button id="exp">Copier l'export CSV</button></div>
-  <div class="row" style="margin-top:8px"><button id="bk">Sauvegarder (fichier)</button><button id="rs">Restaurer un fichier</button></div>
-  <div class="row" style="margin-top:8px"><button id="rp">Coller des données</button></div><div id="rpb" hidden style="margin-top:8px"><textarea id="rpt" rows="4" style="width:100%;border:0;border-radius:14px;background:var(--soft);padding:12px;font:inherit;font-size:13px" placeholder="Colle ici le contenu du fichier de sauvegarde"></textarea><div class="row" style="margin-top:8px"><button id="rpo">Importer</button></div></div><input type="file" id="rsf" hidden><textarea id="txt" hidden></textarea></div>
+  <div class="row" style="margin-top:8px"><button id="bk">Sauvegarder (fichier)</button><button id="rsb">Restaurer un fichier</button></div>
+  <div class="row" style="margin-top:8px"><button id="rp">Coller des données</button></div><div id="rpb" hidden style="margin-top:8px"><textarea id="rpt" rows="4" style="width:100%;border:0;border-radius:14px;background:var(--soft);padding:12px;font:inherit;font-size:13px" placeholder="Colle ici le contenu du fichier de sauvegarde"></textarea><div class="row" style="margin-top:8px"><button id="rpo">Importer</button></div></div><input type="file" id="rsf" hidden><textarea id="txt" hidden></textarea></div></div></details>
 </section>
 </div>
 
@@ -241,7 +251,7 @@ function rToday(){const k=today(),e=E(k)||{},n=net(k),lg=legal(k)*60;
  $('wk1').innerHTML=`<b>${fmt(tot)}</b> travaillées`;$('wk2').textContent=tot>3120?'au-dessus de 52 h':`${fmt(3120-tot)} avant 52 h`;
  $('wkm').style.width=Math.min(100,tot/3120*100)+'%';$('wkm').className=tot>3120?'x':'';
  $('week').innerHTML=bars.map(([d,v])=>`<div class="${d==k?'td':''}"><span>${v?fmt(v):''}</span><i class="${v>legal(d)*60?'x':''}" style="height:${v/840*80}%"></i>${WD[P(d).getDay()]}</div>`).join('');
- const r=days().filter(d=>d<k).slice(-10).reverse();
+ const r=days().filter(d=>d<k).slice(-5).reverse();
  $('recent').innerHTML=r.map(d=>{const x=E(d),o=ot(d);return`<li data-k="${d}"><span class="d">${P(d).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}<small>${esc(x.a||'')} → ${esc(x.d||'…')}</small></span><span class="v ${o>0?'neg':o<0?'pos':''}">${sfmt(o)}</span></li>`}).join('')||'<li>Aucune journée.</li>';
 }
 $('act').onclick=()=>{const k=today(),e={...(E(k)||{l:!isOff(today())})};
@@ -293,7 +303,7 @@ const night=d=>{const a=toM(E(d).a),x=depM(d);return Math.max(0,Math.min(x,1800)
 const pay=d=>{const o=Math.max(0,ot(d)||0);return o/60*rate()*1.5+night(d)/60*rate()*.5};
 let BN='brut';try{BN=localStorage.getItem('ot-bn')||'brut'}catch(e){}
 const nf=()=>BN=='net'&&+ST.sal&&+ST.net?ST.net/ST.sal:1;
-const won=v=>Math.round(v*nf()).toLocaleString('ko-KR')+' ₩'+(BN=='net'&&nf()<1?' net':' brut');
+const won=v=>{v=Math.round(v*nf());const a=Math.abs(v);return a>=1e6?(v/1e6).toLocaleString('fr-FR',{maximumFractionDigits:2})+' M₩':a>=1e4?Math.round(v/1e3).toLocaleString('fr-FR')+' k₩':v.toLocaleString('fr-FR')+' ₩'};
 const kp=(c,b,s,x)=>`<div class="kpi ${c}"><b>${esc(b)}</b><span>${esc(s)}</span>${x?`<small>${esc(x)}</small>`:''}</div>`;
 const RED='#e5484d';
 function rStats(){[...$('bn').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.m==BN));const all=days().filter(d=>E(d).a&&E(d).d);let from='0000';if(per){const d=new Date();d.setMonth(d.getMonth()-per);from=key(d)}
@@ -304,14 +314,14 @@ function rStats(){[...$('bn').children].forEach(x=>x.setAttribute('aria-pressed'
  const sd=d=>P(d).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
  $('kpis').innerHTML=[kp('hero',fmt(tot),per?`heures sup sur ${per} mois`:'heures sup au total',per?`${fmt(allTot)} depuis le début`:`soit ${(tot/60/8).toFixed(1).replace('.',',')} journées de 8 h offertes`),
   kp('',fmt(avg(ot)),'en moyenne par jour'),kp('',Math.round(ds.filter(d=>ot(d)>0).length/Math.max(1,ds.length)*100)+' %','des jours avec heures sup'),
-  kp('',fmt(avg(depM)%1440),'départ moyen'),kp('',won(ds.reduce((s,d)=>s+pay(d),0)),'non payés')].join('');
+kp('',won(ds.reduce((s,d)=>s+pay(d),0)),'non payés')].join('');
  /* money */
  const tp=ds.reduce((s,d)=>s+pay(d),0),nt=ds.reduce((s,d)=>s+night(d),0),otp=ds.reduce((s,d)=>s+Math.max(0,ot(d)),0);
  const src=+ST.wage?'ton taux horaire':+ST.sal?'ton salaire ÷ 209 h':'le smic horaire 2026';
- $('money').innerHTML=[kp('hero',won(tp),'non payés sur la période',`${fmt(otp)} d'heures sup × ${won(rate())}/h × 1,5`),
-  kp('',won(tp/Math.max(1,new Set(ds.map(d=>d.slice(0,7))).size)),'par mois en moyenne'),kp('',won(nt/60*rate()*.5),'majoration de nuit (22 h–6 h)',`${fmt(nt)} travaillées de nuit`),
-  kp('w',won(otp/60*rate()),'au taux normal, sans majoration','le minimum qu\'on te doit même sans prime')].join('');
- $('mnote').textContent=`Calcul basé sur ${src} (${won(rate())}/h).${BN=='net'?(nf()<1?` Net estimé avec ton ratio net/brut (${Math.round(nf()*100)} %) ; en réalité les heures sup seraient un peu plus imposées.`:' Indique ton salaire net dans l’onglet Congés pour voir le net.'):''} Majoration de 50 % pour les heures sup et de 50 % en plus la nuit (art. 56 du Code du travail, entreprises de 5 salariés et plus). Un contrat 포괄임금제 peut inclure une partie des heures sup : vérifie le tien. À régler dans l'onglet Congés.`;
+ $('money').innerHTML=[kp('hero',won(tp),'non payés sur la période',`${fmt(otp)} d'heures sup`),
+  kp('',won(tp/Math.max(1,new Set(ds.map(d=>d.slice(0,7))).size)),'par mois en moyenne'),kp('',won(nt/60*rate()*.5),'majoration de nuit',`${fmt(nt)} après 22 h`)
+].join('');
+ $('mnote').textContent=`Calcul basé sur ${src} (${won(rate())}/h).${BN=='net'?(nf()<1?` Net estimé avec ton ratio net/brut (${Math.round(nf()*100)} %) ; en réalité les heures sup seraient un peu plus imposées.`:' Indique ton salaire net dans l’onglet Congés pour voir le net.'):''} Heures sup majorées de 50 %, et de 50 % en plus la nuit (art. 56 du Code du travail). Un contrat 포괄임금제 peut inclure une partie des heures sup.`;
  const mo={},mp={};ds.forEach(d=>{const m=d.slice(0,7);mo[m]=(mo[m]||0)+ot(d);mp[m]=(mp[m]||0)+pay(d)});const mk=Object.keys(mo);
  const ml=m=>P(m+'-01').toLocaleDateString('fr-FR',{month:'short',year:'2-digit'});
  const shade=(v,max)=>`color-mix(in srgb,${RED} ${Math.round(30+70*Math.min(1,Math.max(0,v)/max))}%,${css('--bg')||'#fff'})`;
@@ -337,11 +347,8 @@ function rStats(){[...$('bn').children].forEach(x=>x.setAttribute('aria-pressed'
  const early=ds.filter(d=>toM(E(d).a)<=570),lateA=ds.filter(d=>toM(E(d).a)>570);
  let st=0,best=0,cur2=0;all.forEach(d=>{if(legal(d)>0||ot(d)>0){if(ot(d)<=0){cur2++;best=Math.max(best,cur2)}else cur2=0}});st=cur2;
  $('why').innerHTML=[kp('w',(tr>0?'+':'')+fmt(tr)+' / jour',`4 dernières semaines vs les 4 d'avant`,tr>0?'Ça augmente : repère ce qui a changé.':tr<0?'Ça baisse, continue.':'Stable.'),
-  kp('',WDF[wdv[0][0]],'ton pire jour',`${fmt(wdv[0][1])} sup en moyenne`),kp('',WDF[wdv[wdv.length-1][0]],'ton meilleur jour',`${fmt(wdv[wdv.length-1][1])} en moyenne`),
-  kp('',Math.round(bigS/Math.max(1,otp)*100)+' %','des heures sup viennent des grosses journées',`${big.length} jours à plus de 2 h sup`),
+  kp('',WDF[wdv[0][0]],'ton pire jour',`${fmt(wdv[0][1])} sup en moyenne`),
   kp('',late+' soirs','partis après 21 h',`dont ${nights} après 22 h`),
-  kp('',over+' sem.','au-dessus de 52 h','au-delà du plafond légal'),
-  kp('',fmt(av(early)),'sup/jour en arrivant avant 9 h 30',`contre ${fmt(av(lateA))} en arrivant après`),
   kp('',st+' j','série en cours sans heures sup',`record : ${best} jours`)].join('');
  /* charts */
  const lbl=sd;
@@ -398,7 +405,7 @@ renderAll();setInterval(()=>{if(cur=='today'&&!$('sh').classList.contains('on')&
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderAll()});
 $('sync').textContent='Hors ligne OK';$('sync').classList.add('ok');
 $('bk').onclick=()=>{const b=new Blob([JSON.stringify({app:'overtime-tracker',v:1,M,LV,ST})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='overtime-sauvegarde-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
-$('rs').onclick=()=>$('rsf').click();
+$('rsb').onclick=()=>$('rsf').click();
 const imp=t=>{try{const o=JSON.parse(t.trim().replace(/^﻿/,''));if(!o.M)throw 0;if(!confirm('Remplacer les données de cet appareil par celles du fichier ?'))return;M=o.M;LV={items:[],ent:15,bonus:0,...(o.LV||{})};ST={...ST,...(o.ST||{})};cache();renderAll();toast('Données restaurées : '+Object.values(M).reduce((n,m)=>n+Object.keys(m).length,0)+' jours');return true}catch(_){toast('Données invalides')}};
 $('rp').onclick=()=>{$('rpb').hidden=!$('rpb').hidden};$('rpo').onclick=()=>{if(imp($('rpt').value)){$('rpt').value='';$('rpb').hidden=true}};
 $('rsf').onchange=async e=>{const f=e.target.files[0];if(!f)return;imp(await f.text());e.target.value=''};
