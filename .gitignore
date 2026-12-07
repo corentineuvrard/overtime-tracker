@@ -1,2 +1,6 @@
 _test.json
 .claude/
+tests/t.html
+tests/chart.umd.min.js
+tests/result.txt
+tests/shot.png

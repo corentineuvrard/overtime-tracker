@@ -1,0 +1,7 @@
+<!DOCTYPE html><html><body style="margin:0">
+<script>
+// Loads the audited app in iframes at common phone widths and gathers their reports.
+const W=[280,320,360,412],got={};
+addEventListener('message',e=>{got[e.data.w]=e.data.txt;if(Object.keys(got).length==W.length){const p=document.createElement('pre');p.id='probe';p.textContent=W.map(w=>got[w]).join('\n');document.body.appendChild(p)}});
+W.forEach(w=>{const f=document.createElement('iframe');f.src='t.html?w='+w;f.style.cssText=`width:${w}px;height:780px;border:0;display:block`;document.body.appendChild(f)});
+</script></body></html>
